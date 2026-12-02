@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**", "pyproject.toml", ".github/workflows/build-apk.yml"]
+    paths: ["app/**", "pyproject.toml", "scripts/preparar_projeto_app.py", ".github/workflows/build-apk.yml"]
 
 permissions:
   contents: write
@@ -27,12 +27,15 @@ jobs:
           java-version: "17"
       - name: Instalar Flet
         run: pip install -r app/requirements.txt
+      - name: Montar o projeto só do app (com flet, sem as dependências da API)
+        run: python scripts/preparar_projeto_app.py "$RUNNER_TEMP/proj"
       - name: Gerar o APK (o Flet baixa Flutter/Android SDK sozinho; "y" confirma as perguntas)
+        working-directory: ${{ runner.temp }}/proj
         run: yes | flet build apk
       - name: Localizar o APK
         run: |
-          ls -la build/apk
-          APK=$(find build/apk -name '*.apk' | head -n 1)
+          ls -la "$RUNNER_TEMP/proj/build/apk"
+          APK=$(find "$RUNNER_TEMP/proj/build/apk" -name '*.apk' | head -n 1)
           test -n "$APK"
           cp "$APK" orthotest.apk
       - uses: actions/upload-artifact@v4

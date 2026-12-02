@@ -12,7 +12,38 @@
     return null;
   }
 
-  if (typeof module !== "undefined" && module.exports) { module.exports = { detectar: detectar }; return; }
+  // No iPhone o navegador muda onde fica o botão de compartilhar.
+  function navegadorIOS(ua) {
+    ua = ua || "";
+    if (/CriOS/i.test(ua)) return "chrome";
+    if (/EdgiOS/i.test(ua)) return "edge";
+    if (/FxiOS/i.test(ua)) return "firefox";
+    return "safari";
+  }
+
+  function passosIOS(nav) {
+    if (nav === "chrome") return [
+      "Toque no botão Compartilhar do Chrome (quadrado com a seta para cima, na barra de endereço).",
+      "Role a lista e toque em \"Adicionar à Tela de Início\".",
+      "Toque em \"Adicionar\". O ícone do OrthoTest aparece na tela inicial.",
+      "Se a opção não aparecer, abra este site no Safari e repita."
+    ];
+    if (nav === "safari") return [
+      "Toque no botão Compartilhar (quadrado com a seta para cima).",
+      "Role e toque em \"Adicionar à Tela de Início\".",
+      "Toque em \"Adicionar\". O ícone do OrthoTest aparece na tela inicial."
+    ];
+    return [
+      "Toque no botão Compartilhar ou no menu (⋯) do navegador.",
+      "Procure \"Adicionar à Tela de Início\" e confirme.",
+      "Se não houver essa opção, abra este site no Safari e repita."
+    ];
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { detectar: detectar, navegadorIOS: navegadorIOS, passosIOS: passosIOS };
+    return;
+  }
 
   var SO = detectar(navigator.userAgent, navigator.platform, navigator.maxTouchPoints || 0);
   var jaInstalado = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
@@ -64,12 +95,7 @@
 
   function acao(apkUrl) {
     if (SO === "ios") {
-      return mostrarModal("Adicionar à tela inicial", [
-        "Abra este site no Safari.",
-        "Toque no botão Compartilhar (quadrado com a seta para cima).",
-        "Role e toque em \"Adicionar à Tela de Início\".",
-        "Toque em \"Adicionar\". O ícone do OrthoTest aparece na tela inicial."
-      ]);
+      return mostrarModal("Adicionar à tela inicial", passosIOS(navegadorIOS(navigator.userAgent)));
     }
     if (SO === "android") {
       if (apkUrl) { window.location.href = apkUrl; return; }
