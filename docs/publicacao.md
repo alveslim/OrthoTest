@@ -64,3 +64,18 @@ Pontos de atenção da versão web (não foram testados em aparelho real):
 2. Login com um usuário criado no Supabase (*Authentication → Users*).
 3. Cadastrar participante (sem termo de consentimento: foi removido do app), salvar um teste.
 4. Ligar o modo avião, salvar outro teste, desligar, tocar em sincronizar e conferir no Supabase (*Table Editor → resultados_testes*).
+
+## Botão "Instalar o app" no site
+
+O site mostra um botão flutuante (com × para fechar) que muda conforme o aparelho; some se o app já estiver instalado:
+
+| Aparelho | O que aparece |
+|---|---|
+| iPhone/iPad | "Adicionar à tela inicial" com o passo a passo do Safari (a Apple não permite instalar por botão) |
+| Android | "Baixar o app (Android)" baixa o APK; se o APK ainda não existe, "Instalar o app" pelo Chrome |
+| Windows | "Instalar no Windows" (instala como app pelo Chrome/Edge) |
+| Mac, Linux | nada |
+
+Código: `web_extra/instalar.js`. O workflow **Gerar versão web** o coloca no site e grava `instalar_config.json`.
+
+Para o APK: Actions → **Gerar app Android** → Run workflow (publica em Releases, tag `app-android`). Depois rode **Gerar versão web** de novo e publique o site. O APK instalado fora da Play Store pede que o usuário permita "instalar apps desconhecidos".

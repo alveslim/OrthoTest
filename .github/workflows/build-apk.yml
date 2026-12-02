@@ -1,13 +1,10 @@
-# Gera o app Android (APK) e publica na Release "app-latest". O botão "Baixar o app para Android" do site
-# aponta para esse arquivo (o Cloudflare Pages não aceita arquivos > 25 MB, por isso o APK fica no GitHub).
-# Como usar: aba Actions -> "Gerar app Android" -> Run workflow. Também roda sozinho quando o app muda na main.
+# Gera o app Android (APK) e publica em Releases (tag "app-android"), de onde o botão do site baixa.
+# Como usar: aba Actions -> "Gerar app Android" -> Run workflow. Depois rode "Gerar versão web" de novo
+# e publique o site: o botão do Android passa a baixar o APK.
 name: Gerar app Android
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["app/**", "pyproject.toml", ".github/workflows/build-apk.yml"]
 
 permissions:
   contents: write
@@ -27,23 +24,13 @@ jobs:
           java-version: "17"
       - name: Instalar Flet
         run: pip install -r app/requirements.txt
-      - name: Gerar o APK (o Flet baixa Flutter/Android SDK sozinho; "y" confirma as perguntas)
-        run: yes | flet build apk
-      - name: Localizar o APK
-        run: |
-          ls -la build/apk
-          APK=$(find build/apk -name '*.apk' | head -n 1)
-          test -n "$APK"
-          cp "$APK" orthotest.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: orthotest-apk
-          path: orthotest.apk
-          if-no-files-found: error
-      - name: Publicar na Release app-latest
+      - name: Gerar o APK
+        run: echo y | flet build apk
+      - name: Publicar em Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete app-latest --cleanup-tag --yes || true
-          gh release create app-latest orthotest.apk --title "OrthoTest (Android)" \
-            --notes "APK mais recente. Baixe, abra e permita instalar de fontes desconhecidas."
+          APK=$(ls build/apk/*.apk | head -n1)
+          cp "$APK" orthotest.apk
+          gh release view app-android >/dev/null 2>&1 || gh release create app-android --title "App Android" --notes "APK do OrthoTest (gerado automaticamente)."
+          gh release upload app-android orthotest.apk --clobber

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["app/**", "pyproject.toml", ".github/workflows/build-web.yml"]
+    paths: ["app/**", "web_extra/**", "pyproject.toml", ".github/workflows/build-web.yml"]
 
 jobs:
   web:
@@ -21,6 +21,21 @@ jobs:
         run: pip install -r app/requirements.txt
       - name: Gerar o site (o Flet baixa o Flutter sozinho; "y" confirma a pergunta)
         run: echo y | flet build web
+      - name: Colocar o botão "Instalar o app" no site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp web_extra/instalar.js build/web/instalar.js
+          grep -q "</body>" build/web/index.html || { echo "index.html sem </body>"; exit 1; }
+          sed -i 's#</body>#<script src="instalar.js" defer></script></body>#' build/web/index.html
+          grep -q "instalar.js" build/web/index.html
+          # Se o APK Android já foi publicado (workflow "Gerar app Android"), o botão do Android baixa ele.
+          if gh release view app-android --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "{\"apk_url\":\"https://github.com/$GITHUB_REPOSITORY/releases/download/app-android/orthotest.apk\"}" > build/web/instalar_config.json
+          else
+            echo '{"apk_url":""}' > build/web/instalar_config.json
+          fi
+          cat build/web/instalar_config.json
       - uses: actions/upload-artifact@v4
         with:
           name: orthotest-web
