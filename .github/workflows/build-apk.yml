@@ -1,0 +1,49 @@
+# Gera o app Android (APK) e publica na Release "app-latest". O botão "Baixar o app para Android" do site
+# aponta para esse arquivo (o Cloudflare Pages não aceita arquivos > 25 MB, por isso o APK fica no GitHub).
+# Como usar: aba Actions -> "Gerar app Android" -> Run workflow. Também roda sozinho quando o app muda na main.
+name: Gerar app Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**", "pyproject.toml", ".github/workflows/build-apk.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Instalar Flet
+        run: pip install -r app/requirements.txt
+      - name: Gerar o APK (o Flet baixa Flutter/Android SDK sozinho; "y" confirma as perguntas)
+        run: yes | flet build apk
+      - name: Localizar o APK
+        run: |
+          ls -la build/apk
+          APK=$(find build/apk -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" orthotest.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orthotest-apk
+          path: orthotest.apk
+          if-no-files-found: error
+      - name: Publicar na Release app-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app-latest --cleanup-tag --yes || true
+          gh release create app-latest orthotest.apk --title "OrthoTest (Android)" \
+            --notes "APK mais recente. Baixe, abra e permita instalar de fontes desconhecidas."
