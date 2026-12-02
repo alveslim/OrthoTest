@@ -30,8 +30,8 @@ jobs:
           sed -i 's#</body>#<script src="instalar.js" defer></script></body>#' build/web/index.html
           grep -q "instalar.js" build/web/index.html
           # Se o APK Android já foi publicado (workflow "Gerar app Android"), o botão do Android baixa ele.
-          if gh release view app-android --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "{\"apk_url\":\"https://github.com/$GITHUB_REPOSITORY/releases/download/app-android/orthotest.apk\"}" > build/web/instalar_config.json
+          if gh release view app-latest --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "{\"apk_url\":\"https://github.com/$GITHUB_REPOSITORY/releases/download/app-latest/orthotest.apk\"}" > build/web/instalar_config.json
           else
             echo '{"apk_url":""}' > build/web/instalar_config.json
           fi

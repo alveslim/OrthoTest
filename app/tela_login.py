@@ -1,7 +1,6 @@
 import flet as ft
 from theme import PRIMARY, SURFACE, CARD_BORDER, TEXT_PRIMARY, TEXT_SECONDARY, REVIEW_TEXT
 from estado import MODO_DEMO, autenticar_usuario, situacao_rede
-from config import cfg
 
 def render_login(page: ft.Page, navegar):
     email_input = ft.TextField(
@@ -55,19 +54,6 @@ def render_login(page: ft.Page, navegar):
 
         navegar("participantes")
 
-    # Só no site: botão para baixar o app Android e dica para o iPhone. Dentro do app instalado não aparece.
-    apk_url = cfg("APK_URL")
-    bloco_instalar = ft.Column(
-        visible=bool(getattr(page, "web", False) and apk_url),
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-        spacing=6,
-        controls=[
-            ft.OutlinedButton(content=ft.Text("Baixar o app para Android"), url=apk_url, width=350),
-            ft.Text("iPhone: no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.",
-                    size=12, color=TEXT_SECONDARY, text_align=ft.TextAlign.CENTER),
-        ],
-    )
-
     page.add(
         ft.Column(
             controls=[
@@ -94,7 +80,6 @@ def render_login(page: ft.Page, navegar):
                 ),
                 ft.Text("O app lembra do seu login neste aparelho. O primeiro acesso precisa de internet.",
                         size=12, color=TEXT_SECONDARY, text_align=ft.TextAlign.CENTER),
-                bloco_instalar,
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=12,

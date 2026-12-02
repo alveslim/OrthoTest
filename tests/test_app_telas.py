@@ -160,28 +160,3 @@ def test_dashboard_e_resumo_ia_montam():
     caixa = next(c for c in fake_flet.percorrer(pagina.controles) if type(c).__name__ == "TextField")
     assert "NOTA: Este é um rascunho" in caixa.value
 
-
-def _bloco_download(pagina):
-    for c in fake_flet.percorrer(pagina.controles):
-        if type(c).__name__ == "OutlinedButton":
-            return c
-    return None
-
-
-def test_botao_baixar_app_so_aparece_no_site():
-    web = Pagina()
-    web.web = True
-    tela_login.render_login(web, lambda _: None)
-    botao = _bloco_download(web)
-    assert botao is not None and botao.url.endswith("orthotest.apk")
-    coluna = next(c for c in fake_flet.percorrer(web.controles)
-                  if type(c).__name__ == "Column" and botao in c.controls)
-    assert coluna.visible is True
-
-    app = Pagina()
-    app.web = False  # app instalado (APK/desktop)
-    tela_login.render_login(app, lambda _: None)
-    coluna = next(c for c in fake_flet.percorrer(app.controles)
-                  if type(c).__name__ == "Column" and _bloco_download(Pagina()) is None and
-                  any(type(x).__name__ == "OutlinedButton" for x in c.controls))
-    assert coluna.visible is False
