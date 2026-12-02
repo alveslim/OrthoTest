@@ -3,3 +3,4 @@
 flet==1.0.4
 requests>=2.31,<3.0
 python-dotenv>=1.0,<2.0
+chardet>=5.2,<6.0  # o requests precisa de um detector de texto; no Android o charset_normalizer não carrega
