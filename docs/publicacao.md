@@ -41,7 +41,7 @@ flet build apk
 ```
 O arquivo sai em `build/apk/`. Envie ao celular, abra e permita instalar de fontes desconhecidas.
 
-**Pelo GitHub (sem instalar nada no computador):** aba *Actions* → **Gerar app Android** → *Run workflow*. O APK é publicado na Release `app-latest` e o site mostra o botão **Baixar o app para Android** (só no navegador, não dentro do app) apontando para `APK_URL` em `app/config_publica.json`. O APK não vai dentro da pasta do site porque o Cloudflare Pages não aceita arquivo acima de 25 MB.
+**Pelo GitHub (sem instalar nada no computador):** aba *Actions* → **Gerar app Android** → *Run workflow*. O APK é publicado na Release `app-latest` e o botão do site (veja "Botão Instalar o app" abaixo) baixa esse arquivo. O APK não vai dentro da pasta do site porque o Cloudflare Pages não aceita arquivo acima de 25 MB.
 Para a Play Store: `flet build aab` e conta de desenvolvedor Google (taxa única de uns US$ 25).
 
 ## 4. iPhone (sem Mac e sem pagar): versão web na tela inicial
@@ -78,4 +78,4 @@ O site mostra um botão flutuante (com × para fechar) que muda conforme o apare
 
 Código: `web_extra/instalar.js`. O workflow **Gerar versão web** o coloca no site e grava `instalar_config.json`.
 
-Para o APK: Actions → **Gerar app Android** → Run workflow (publica em Releases, tag `app-android`). Depois rode **Gerar versão web** de novo e publique o site. O APK instalado fora da Play Store pede que o usuário permita "instalar apps desconhecidos".
+Para o APK: Actions → **Gerar app Android** → Run workflow (publica em Releases, tag `app-latest`; também roda sozinho quando o app muda na main). Depois rode **Gerar versão web** de novo e publique o site. O APK instalado fora da Play Store pede que o usuário permita "instalar apps desconhecidos".
