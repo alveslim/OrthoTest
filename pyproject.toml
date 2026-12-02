@@ -5,7 +5,7 @@ description = "OrthoTest - avaliação ortopédica acadêmica"
 requires-python = ">=3.10"
 # ATENÇÃO: o Vercel instala a API a partir DESTE bloco (o pyproject.toml tem prioridade sobre o
 # requirements.txt). Por isso aqui ficam só as dependências do backend. As do app (Flet) estão em
-# app/requirements.txt, que o `flet build` lê no lugar deste bloco.
+# app/requirements.txt. O APK usa scripts/preparar_projeto_app.py, que gera um pyproject só com as do app.
 dependencies = [
   "fastapi==0.104.1",
   "pydantic>=2.6,<3.0",
