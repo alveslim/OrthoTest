@@ -15,8 +15,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 
 def dependencias_do_app(requirements: Path) -> list[str]:
-    linhas = [l.strip() for l in requirements.read_text(encoding="utf-8").splitlines()]
-    return [l for l in linhas if l and not l.startswith("#")]
+    linhas = [l.split("#", 1)[0].strip() for l in requirements.read_text(encoding="utf-8").splitlines()]
+    return [l for l in linhas if l]
 
 
 def gerar_pyproject(texto: str, deps: list[str]) -> str:

@@ -16,13 +16,29 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
-from dotenv import load_dotenv
 
 import contingencia_offline as fila_local
 from armazenamento import apagar, gravar_json, ler_json
 from config import cfg
 
-load_dotenv()  # só ajuda no computador; no celular os valores vêm de app/config_publica.json
+
+
+def _carregar_env() -> None:
+    """Lê o .env (só ajuda no computador; no celular os valores vêm de app/config_publica.json).
+
+    Usa caminhos explícitos: o load_dotenv() sem caminho chama find_dotenv(), que quebra com AssertionError
+    dentro do app Android (Python embutido, sem arquivo de origem)."""
+    try:
+        from dotenv import load_dotenv
+        aqui = Path(__file__).resolve().parent
+        for caminho in (aqui / ".env", aqui.parent / ".env"):
+            if caminho.is_file():
+                load_dotenv(caminho)
+    except Exception:
+        pass
+
+
+_carregar_env()
 
 if sys.platform == "emscripten":  # versão web (Pyodide): faz o `requests` usar o fetch do navegador
     try:

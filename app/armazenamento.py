@@ -33,10 +33,10 @@ def _local_storage():
 
 def pasta_dados() -> Path:
     base = os.getenv("ORTHOTEST_DATA_DIR") or os.getenv("FLET_APP_STORAGE_DATA")
-    pasta = Path(base) if base else Path.home() / ".orthotest"
     try:
+        pasta = Path(base) if base else Path.home() / ".orthotest"
         pasta.mkdir(parents=True, exist_ok=True)
-    except OSError:  # aparelho sem pasta gravável
+    except (OSError, RuntimeError):  # aparelho sem pasta gravável (ou sem HOME)
         pasta = Path(tempfile.gettempdir()) / "orthotest"
         pasta.mkdir(parents=True, exist_ok=True)
     return pasta
