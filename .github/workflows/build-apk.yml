@@ -31,7 +31,13 @@ jobs:
         run: python scripts/preparar_projeto_app.py "$RUNNER_TEMP/proj"
       - name: Gerar o APK (o Flet baixa Flutter/Android SDK sozinho; "y" confirma as perguntas)
         working-directory: ${{ runner.temp }}/proj
-        run: yes | flet build apk
+        # O Maven às vezes responde 429 (muitas requisições); tenta de novo até 3 vezes.
+        run: |
+          for i in 1 2 3; do
+            yes | flet build apk && exit 0
+            echo "Tentativa $i falhou; aguardando 90 s..."; sleep 90
+          done
+          exit 1
       - name: Localizar o APK
         run: |
           ls -la "$RUNNER_TEMP/proj/build/apk"
