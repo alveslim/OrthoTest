@@ -79,3 +79,11 @@ O site mostra um botão flutuante (com × para fechar) que muda conforme o apare
 Código: `web_extra/instalar.js`. O workflow **Gerar versão web** o coloca no site e grava `instalar_config.json`.
 
 Para o APK: Actions → **Gerar app Android** → Run workflow (publica em Releases, tag `app-latest`; também roda sozinho quando o app muda na main). Depois rode **Gerar versão web** de novo e publique o site. O APK instalado fora da Play Store pede que o usuário permita "instalar apps desconhecidos".
+
+## Manter o Supabase sempre ativo (3 camadas)
+
+O Supabase gratuito pausa o projeto com pouca atividade real no banco (já aconteceu em 23/11 e 07/12 e o app mostrou "Sem internet"). Camadas:
+1. **GitHub Actions** (`manter-supabase-ativo.yml`): chama `public.ping()` (que grava em `public.heartbeat`) 3x por dia.
+2. **Worker da Cloudflare** `orthotest-keepalive` (código em `infra/keepalive-cloudflare/worker.js`): 3 chamadas a cada 6 horas, independente do GitHub (o agendador do GitHub é desligado após 60 dias sem atividade no repositório).
+3. **Plano Pro do Supabase**: única garantia total (projetos pagos nunca pausam). Se pausar mesmo assim: restaurar no painel do Supabase (Restore project) e esperar ~3 min.
+Conferir: `select contagem, ultimo from public.heartbeat;` — `ultimo` deve ser de poucas horas atrás.
